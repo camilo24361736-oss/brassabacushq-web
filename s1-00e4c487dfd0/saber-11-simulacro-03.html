@@ -68,6 +68,27 @@ textarea{width:100%;min-height:320px;font:inherit;padding:10px;border-radius:8px
 .modal .panel{max-width:420px}
 .nav{padding:6px 0;display:flex;gap:6px;flex-wrap:wrap}
 .nav a{font-size:13px;color:var(--pri);border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none;background:var(--card)}
+label.dato{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);flex:1 1 220px}
+label.dato input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.err{color:var(--no);font-size:14px;margin:6px 0 0}
+#reporte{display:none}
+@media print{
+body{background:#fff}
+body.rep>*:not(#reporte){display:none !important}
+body.rep #reporte{display:block !important}
+#reporte{color:#111;font:12pt/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#reporte h1{font-size:17pt;color:#0b4f6c;margin:0 0 2pt}
+#reporte h3{font-size:12.5pt;color:#0b4f6c;margin:12pt 0 4pt}
+#reporte table{width:100%;border-collapse:collapse;font-size:10.5pt}
+#reporte td,#reporte th{border-bottom:1px solid #ccc;padding:3pt 6pt;text-align:left}
+#reporte td.r{text-align:right}
+#reporte tr.sub td{color:#555;padding-left:16pt;font-size:9.5pt}
+#reporte .rbig{font-size:26pt;font-weight:800;color:#0b4f6c;line-height:1.1;margin:8pt 0 2pt}
+#reporte .rdat td{border:0;padding:1pt 6pt 1pt 0}
+#reporte .rnota{font-size:8.5pt;color:#555;margin-top:12pt}
+#reporte tr,#reporte p{break-inside:avoid}
+@page{margin:14mm}
+}
 footer{max-width:860px;margin:0 auto;padding:8px 16px 40px;font-size:12px;color:var(--mute)}
 </style>
 </head>
@@ -166,7 +187,7 @@ let ACT = ST.act || 0;
 function cuenta(list){ const m = {}; list.forEach(it => m[it.caso.comp] = (m[it.caso.comp]||0) + 1); return m; }
 function estadoS(s){ return ST.fin[s] ? 'terminada' : ST.t[s] ? 'en curso' : 'sin empezar'; }
 function inicio(){
-  clearInterval(tick); $('#timer').textContent = '';
+  document.body.classList.remove('rep'); clearInterval(tick); $('#timer').textContent = '';
   const c1 = cuenta(SES(1)), c2 = cuenta(SES(2));
   const comps = Object.keys(CFG.componentes).filter(k => c1[k] || c2[k]);
   const h = Math.floor(CFG.minutos/60), m = CFG.minutos%60;
@@ -178,12 +199,22 @@ function inicio(){
   <tr><td><b>Total</b></td><td class="r"><b>${SES(1).length}</b></td><td class="r"><b>${SES(2).length}</b></td></tr></table>
   <p>Cada sesión tiene su propio cronómetro. Puedes hacerlas el mismo día con un descanso (como en el examen) o en días distintos. Tus respuestas se guardan en este navegador: puedes cerrar y continuar después. Cuando se acaba el tiempo puedes seguir, pero el cronómetro lo indica.</p>
   <p>Al terminar verás tu porcentaje por prueba, competencia y dificultad, ${val ? 'una estimación de qué tan cerca estás del puntaje de aprobación' : 'un indicador global ponderado como el del Icfes'} y la explicación de cada pregunta.</p>
+  <div class="row" style="margin:10px 0">${datosHTML()}</div><p class="aviso" style="margin-top:0">Tu nombre aparece en el resultado que puedes descargar en PDF o imprimir para entregarlo a tu profesor.</p>
   <table><tr><td>${nombreS(1)} · ${estadoS(1)}</td><td class="r">${btn(1)}</td></tr><tr><td>${nombreS(2)} · ${estadoS(2)}</td><td class="r">${btn(2)}</td></tr></table>
   ${(ST.fin[1] || ST.fin[2]) ? '<div class="row" style="margin-top:12px"><button class="btn sec" id="otra">Reiniciar el simulacro</button></div>' : ''}</div>`;
   $('#prog').textContent = `${ITEMS.length} preguntas`;
   document.querySelectorAll('[data-ses]').forEach(b => b.onclick = () => { const s = +b.dataset.ses; if (!ST.t[s]) ST.t[s] = Date.now(); ACT = ST.act = s; save(); examen(); window.scrollTo(0,0); });
   document.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { resultados(); window.scrollTo(0,0); });
   const o = $('#otra'); if (o) o.onclick = reiniciar;
+  datosEventos();
+}
+function datosHTML(){
+  return `<label class="dato">Nombre del estudiante<input id="nom" maxlength="80" autocomplete="name" value="${esc(ST.nombre||'')}"></label><label class="dato">Curso o grupo (opcional)<input id="cur" maxlength="40" value="${esc(ST.curso||'')}"></label>`;
+}
+function datosEventos(){
+  const n = $('#nom'), c = $('#cur');
+  if (n) n.oninput = () => { ST.nombre = n.value.trim(); save(); const e = $('#nerr'); if (e) e.textContent = ''; };
+  if (c) c.oninput = () => { ST.curso = c.value.trim(); save(); };
 }
 function reiniciar(){ ST = {r:{}, t:{}, fin:{}}; ACT = 0; save(); inicio(); window.scrollTo(0,0); }
 function reloj(){
@@ -198,7 +229,7 @@ function navHTML(list){
   return '<div class="nav">' + comps.map(c => `<a href="#m-${c}">${esc(CFG.componentes[c])}</a>`).join('') + '</div>';
 }
 function examen(){
-  const L = SES(ACT);
+  document.body.classList.remove('rep'); const L = SES(ACT);
   $('#main').innerHTML = `<div class="mod" style="margin-top:0">${nombreS(ACT)}</div>` + navHTML(L) + renderList(L, 'examen') + `<div class="panel"><button class="btn" id="fin">Terminar la ${nombreS(ACT).toLowerCase()}</button> <button class="btn sec" id="volver">Volver al inicio</button></div>`;
   progreso(); reloj(); clearInterval(tick); tick = setInterval(reloj, 1000);
   $('#volver').onclick = () => { ST.act = ACT = 0; save(); inicio(); window.scrollTo(0,0); };
@@ -247,6 +278,9 @@ function resultados(){
   <div class="big">${fmt(pct)} %</div>
   <p style="margin-top:4px">${ok} de ${L.length} respuestas correctas. ${pct >= 75 ? 'Muy buen resultado: repasa tus errores para afianzarlo.' : pct >= 55 ? 'Vas por buen camino: refuerza las pruebas y competencias con menor porcentaje.' : 'Hay que reforzar: practica por prueba y competencia, empezando por la más baja.'} Tu prueba más baja: <b>${esc(CFG.componentes[peor[0]])}</b>.</p>
   ${ind}<p class="stat">Tiempo usado · ${tUso}</p>
+  <h3>Resultado para entregar</h3><p class="aviso" style="margin-top:0">Escribe tu nombre y descarga el resultado en PDF (en el cuadro de impresión elige «Guardar como PDF») o imprímelo para entregarlo a tu profesor.</p>
+  <div class="row">${datosHTML()}</div><p class="err" id="nerr" role="alert"></p>
+  <div class="row" style="margin-top:8px"><button class="btn" id="pdf">Descargar o imprimir mi resultado (PDF)</button></div>
   <h3>Por prueba y competencia</h3><table>${tabla}</table>
   <h3>Por dificultad</h3><table>${Object.entries(porNiv).map(([k,v]) => fila(CFG.niveles[k], v)).join('')}</table>
   <div class="row" style="margin-top:14px"><button class="btn sec" id="solo">Ver solo mis errores</button><button class="btn sec" id="todas">Ver todas</button><button class="btn sec" id="ini">Volver al inicio</button><button class="btn sec" id="otra">Reiniciar el simulacro</button></div></div><div id="rev"></div>`;
@@ -255,6 +289,29 @@ function resultados(){
   $('#solo').onclick = () => rev(true); $('#todas').onclick = () => rev(false);
   $('#ini').onclick = () => { inicio(); window.scrollTo(0,0); };
   $('#otra').onclick = reiniciar;
+  datosEventos();
+  $('#pdf').onclick = () => {
+    if (!ST.nombre) { $('#nerr').textContent = 'Escribe tu nombre para generar el resultado.'; $('#nom').focus(); return; }
+    const fin = Math.max(...[1,2].filter(s => ST.fin[s]).map(s => ST.fin[s]));
+    const fecha = new Date(fin).toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'});
+    const malas = [1,2].filter(s => ST.fin[s]).map(s => {
+      const g = {}; SES(s).forEach((it, i) => { if (ST.r[it.id] !== keyOf(it)) (g[it.caso.comp] = g[it.caso.comp] || []).push((i+1) + (ST.r[it.id] ? '' : '*')); });
+      const t = Object.keys(g).sort((x, y) => parseInt(g[x][0]) - parseInt(g[y][0])).map(k => `<tr><td style="width:30%">${esc(CFG.componentes[k])}</td><td>${g[k].join(', ')}</td></tr>`).join('');
+      return `<p style="margin:8pt 0 2pt"><b>${nombreS(s)}</b></p>` + (t ? `<table>${t}</table>` : '<p style="margin:0">Sin errores.</p>');
+    }).join('');
+    const indTxt = ind ? ind.replace(/<p class="aviso">[\s\S]*?<\/p>/, '') : '';
+    let r = document.getElementById('reporte');
+    if (!r) { r = document.createElement('div'); r.id = 'reporte'; document.body.appendChild(r); }
+    r.innerHTML = `<h1>Resultado del simulacro</h1><div>${esc(CFG.titulo)}</div>
+    <table class="rdat" style="margin-top:8pt"><tr><td><b>Estudiante:</b></td><td>${esc(ST.nombre)}</td></tr>${ST.curso ? `<tr><td><b>Curso o grupo:</b></td><td>${esc(ST.curso)}</td></tr>` : ''}<tr><td><b>Fecha:</b></td><td>${fecha}</td></tr><tr><td><b>Tiempo usado:</b></td><td>${tUso}</td></tr></table>
+    ${completo ? '' : `<p><b>Resultado parcial:</b> solo se terminó la ${[1,2].filter(s=>ST.fin[s]).map(nombreS).join(' y ').toLowerCase()}.</p>`}
+    <div class="rbig">${fmt(pct)} %</div><div>${ok} de ${L.length} respuestas correctas. Prueba más baja: <b>${esc(CFG.componentes[peor[0]])}</b>.</div>${indTxt}
+    <h3>Por prueba y competencia</h3><table>${tabla}</table>
+    <h3>Por dificultad</h3><table>${Object.entries(porNiv).map(([k,v]) => fila(CFG.niveles[k], v)).join('')}</table>
+    <h3>Preguntas incorrectas</h3><p style="margin:0" class="rnota">Número de la pregunta en cada sesión; el asterisco (*) indica que quedó sin responder.</p>${malas}
+    <p class="rnota">Simulacro de preparación independiente, no afiliado al Icfes; preguntas originales. El porcentaje y el indicador no son el puntaje oficial del Icfes, que se calcula con un modelo estadístico.</p>`;
+    document.body.classList.add('rep'); window.print();
+  };
 }
 
 document.addEventListener('click', e => {
