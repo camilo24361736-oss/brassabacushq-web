@@ -1,0 +1,30 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cómo hacer certificados masivos en PDF desde Google Sheets</title><meta name="description" content="Genera cientos de certificados, diplomas o constancias en PDF a partir de una lista de Google Sheets, con tu propio diseño y sin copiar y pegar."><link rel="canonical" href="https://brassabacushq.com/guias/certificados-masivos-google-sheets/">
+<meta property="og:title" content="Cómo hacer certificados masivos en PDF desde Google Sheets"><meta property="og:description" content="Genera cientos de certificados, diplomas o constancias en PDF a partir de una lista de Google Sheets, con tu propio diseño y sin copiar y pegar."><meta property="og:type" content="article"><meta property="og:url" content="https://brassabacushq.com/guias/certificados-masivos-google-sheets/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Cómo hacer certificados masivos en PDF desde Google Sheets", "description": "Genera cientos de certificados, diplomas o constancias en PDF a partir de una lista de Google Sheets, con tu propio diseño y sin copiar y pegar.", "inLanguage": "es", "datePublished": "2026-12-10", "dateModified": "2026-12-10", "mainEntityOfPage": "https://brassabacushq.com/guias/certificados-masivos-google-sheets/", "isAccessibleForFree": true, "author": {"@type": "Organization", "name": "Brass Abacus"}, "publisher": {"@type": "Organization", "name": "Brass Abacus", "logo": {"@type": "ImageObject", "url": "https://brassabacushq.com/assets/icon-96.png"}}}</script><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 16px;color:#1f2937;line-height:1.65;background:#fff}a{color:#1d4ed8}header{display:flex;align-items:center;gap:12px;margin-bottom:20px}header img{width:40px;height:40px}nav a{margin-right:16px}h1{font-size:1.9rem;line-height:1.25}h2{margin-top:2rem}code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:.92em}pre{background:#f3f4f6;padding:12px;border-radius:6px;overflow:auto}.cta{display:inline-block;background:#1a73e8;color:#fff;padding:11px 20px;border-radius:6px;text-decoration:none;font-weight:600;margin:6px 0}.box{background:#f0f7ff;border:1px solid #cfe3ff;border-radius:8px;padding:14px 16px;margin:18px 0}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #e5e7eb;padding:8px;text-align:left;vertical-align:top}th{background:#f9fafb}footer{margin-top:48px;font-size:14px;color:#6b7280}.small{font-size:13px;color:#6b7280}</style></head><body>
+<header><img src="../../assets/icon-96.png" alt=""><strong>Brass Abacus</strong></header><nav><a href="../../">Inicio</a><a href="../">Todas las guías</a></nav>
+<h1>Cómo hacer certificados masivos en PDF desde Google Sheets</h1>
+<p>Terminaste un curso, un taller o un evento y tienes la lista de asistentes en Google Sheets. Ahora necesitas un certificado en PDF para cada uno. Hacerlo a mano en Docs o Canva funciona con 10 personas; con 200 es una tarde perdida. Estas son las formas de hacerlo.</p>
+<h2>Opción 1: a mano (pocos certificados)</h2>
+<ol><li>Diseña el certificado en Google Docs o Slides.</li>
+<li>Haz una copia por persona, cambia el nombre y descarga con <b>Archivo &gt; Descargar &gt; PDF</b>.</li></ol>
+<p>Es gratis, pero cada certificado toma un par de minutos y es fácil equivocarse en un nombre.</p>
+<h2>Opción 2: Apps Script (si sabes programar)</h2>
+<p>Un script puede copiar una plantilla, reemplazar marcadores como <code>{{Nombre}}</code> y exportar el PDF. Es potente, pero hay que escribir y mantener el código, y manejar los límites de tiempo de ejecución de Google.</p>
+<h2>Opción 3: CertiFácil (sin programar)</h2>
+<p>CertiFácil es un complemento de Google Sheets que hicimos para esto:</p>
+<ol><li>Abre tu hoja con una fila por persona (Nombre, Curso, Fecha, Horas…).</li>
+<li>Ve a <b>Extensiones &gt; CertiFácil &gt; Abrir</b>.</li>
+<li>Elige uno de los 8 diseños listos o tu propia plantilla de Google Docs o Slides con campos como <code>{{Nombre}}</code>.</li>
+<li>Pulsa <b>Generar PDF</b>. Cada certificado se guarda en una carpeta de tu Drive y su enlace queda en la hoja, listo para enviarlo.</li></ol>
+<div class="box"><b>Planes:</b> gratis hasta 20 documentos al mes. Pro: ilimitado por 5 USD/mes o 39 USD/año.<br>
+<a class="cta" href="https://workspace.google.com/marketplace/app/certifacil/1014797789132">Instalar CertiFácil gratis</a> · <a href="../../certifacil/">Más sobre CertiFácil</a></div>
+<h2>Consejos para que los certificados salgan bien</h2>
+<ul><li>Revisa tildes y mayúsculas en la columna de nombres antes de generar: el PDF copia exactamente lo que hay en la hoja.</li>
+<li>Usa un nombre de columna igual al marcador de la plantilla: si la columna es <i>Nombre</i>, el marcador es <code>{{Nombre}}</code>.</li>
+<li>Prueba con 2 o 3 filas antes de generar toda la lista.</li></ul>
+<h2>Preguntas frecuentes</h2>
+<p><b>¿Puedo usar mi propio diseño de Canva?</b> Sí: exporta el fondo como imagen, ponlo en una plantilla de Slides y añade los campos de texto encima.</p>
+<p><b>¿Los archivos quedan en mi cuenta?</b> Sí, en una carpeta de tu Google Drive.</p>
+<footer>© 2026 Brass Abacus · brassabacuscontact@gmail.com · Actualizado 2026-12-10</footer><p class="small">Google Sheets™, Google Forms™, Google Docs™ y Google Workspace™ son marcas comerciales de Google LLC. Shopify® es marca de Shopify Inc. WhatsApp es marca de Meta Platforms, Inc. Brass Abacus no está afiliado a estas empresas.</p><!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "68ddd2fbb0c548dda2d28e26cf6f8f3d"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>
